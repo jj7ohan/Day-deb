@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Debrief Stoïcien</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Cinzel:wght@400;600&family=JetBrains+Mono:wght@300;400&display=swap');
+
+:root {
+–bg: #080807;
+–surface: #0f0f0d;
+–surface2: #141412;
+–border: #222220;
+–border-mid: #333330;
+–gold: #c9a84c;
+–gold-dim: #6a5828;
+–gold-glow: rgba(201,168,76,0.08);
+–text: #e8e4d8;
+–text-dim: #585650;
+–text-mid: #908870;
+–good: #3d8c5e;
+–good-bright: #5ab87c;
+–good-bg: #0a180f;
+–good-border: #1e4a2e;
+–good-glow: rgba(90,184,124,0.12);
+–bad: #8b3535;
+–bad-bright: #c05050;
+–bad-bg: #180a0a;
+–bad-border: #4a1e1e;
+–bad-glow: rgba(192,80,80,0.12);
+}
+
+- { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html { scroll-behavior:smooth; }
+
+body {
+background:var(–bg);
+color:var(–text);
+font-family:‘Cormorant Garamond’,Georgia,serif;
+min-height:100vh;
+padding:32px 16px 100px;
+line-height:1.65;
+}
+
+.container { max-width:680px; margin:0 auto; }
+
+/* HEADER */
+header { text-align:center; margin-bottom:48px; animation:fadeDown 0.7s ease both; }
+.date-display { font-family:‘JetBrains Mono’,monospace; font-size:10px; color:var(–gold-dim); letter-spacing:3px; text-transform:uppercase; margin-bottom:14px; }
+h1 { font-family:‘Cinzel’,serif; font-size:clamp(24px,6vw,38px); font-weight:400; color:var(–gold); letter-spacing:5px; margin-bottom:6px; }
+.subtitle { font-style:italic; color:var(–text-dim); font-size:15px; }
+.divider { width:100px; height:1px; background:linear-gradient(90deg,transparent,var(–gold-dim),transparent); margin:18px auto 0; }
+
+/* MASTERY BAR */
+.mastery-wrap { background:var(–surface); border:1px solid var(–border); border-radius:3px; padding:20px; margin-bottom:36px; animation:fadeUp 0.5s ease both 0.2s; }
+.mastery-head { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:12px; }
+.mastery-title { font-family:‘Cinzel’,serif; font-size:11px; letter-spacing:2px; color:var(–gold); }
+.mastery-pct { font-family:‘JetBrains Mono’,monospace; font-size:12px; color:var(–gold); }
+.mastery-track { width:100%; height:4px; background:var(–border); border-radius:2px; overflow:hidden; margin-bottom:8px; }
+.mastery-fill { height:100%; background:linear-gradient(90deg,var(–bad-bright),var(–gold),var(–good-bright)); border-radius:2px; transition:width 0.8s cubic-bezier(0.4,0,0.2,1); }
+.mastery-labels { display:flex; justify-content:space-between; margin-bottom:8px; }
+.ml { font-family:‘JetBrains Mono’,monospace; font-size:9px; letter-spacing:1px; }
+.mastery-status { font-size:13px; color:var(–text-dim); font-style:italic; text-align:center; }
+
+/* QUOTE */
+.daily-quote { border-left:2px solid var(–gold-dim); padding:16px 20px; margin-bottom:36px; background:var(–gold-glow); border-radius:0 2px 2px 0; animation:fadeUp 0.5s ease both 0.1s; }
+.quote-text { font-style:italic; font-size:16px; color:var(–text-mid); line-height:1.7; margin-bottom:6px; }
+.quote-ref { font-family:‘JetBrains Mono’,monospace; font-size:9px; color:var(–gold-dim); letter-spacing:2px; }
+
+/* SECTION */
+.section { margin-bottom:36px; animation:fadeUp 0.5s ease both; }
+.section-header { display:flex; align-items:center; gap:10px; margin-bottom:14px; padding-bottom:10px; border-bottom:1px solid var(–border); }
+.section-num { font-family:‘Cinzel’,serif; font-size:10px; color:var(–gold-dim); letter-spacing:1px; flex-shrink:0; }
+.section-title { font-family:‘Cinzel’,serif; font-size:12px; color:var(–gold); letter-spacing:2px; text-transform:uppercase; }
+.section-ref { font-family:‘JetBrains Mono’,monospace; font-size:9px; color:var(–text-dim); margin-left:auto; flex-shrink:0; }
+
+/* TEXTAREA */
+textarea { width:100%; background:var(–surface2); border:1px solid var(–border); color:var(–text); font-family:‘Cormorant Garamond’,serif; font-size:16px; padding:12px 14px; border-radius:2px; resize:vertical; min-height:72px; outline:none; transition:border-color 0.2s; line-height:1.6; -webkit-appearance:none; }
+textarea:focus { border-color:var(–gold-dim); }
+textarea::placeholder { color:var(–text-dim); font-style:italic; font-size:14px; }
+
+/* DICHOTOMY */
+.dichotomy { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px; }
+.dichotomy-box { background:var(–surface2); border:1px solid var(–border); padding:14px; border-radius:2px; }
+.dichotomy-box.mine { border-top:2px solid var(–good-bright); background:var(–good-bg); }
+.dichotomy-box.notmine { border-top:2px solid var(–bad-bright); background:var(–bad-bg); }
+.dichotomy-label { font-family:‘Cinzel’,serif; font-size:9px; letter-spacing:2px; margin-bottom:8px; display:block; }
+.mine .dichotomy-label { color:var(–good-bright); }
+.notmine .dichotomy-label { color:var(–bad-bright); }
+.mine textarea { background:#0d1f14; border-color:var(–good-border); }
+.notmine textarea { background:#1f0d0d; border-color:var(–bad-border); }
+
+/* FACULTY */
+.faculty-grid { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:12px; }
+.faculty-item { background:var(–surface2); border:1px solid var(–border); padding:10px 12px; border-radius:2px; cursor:pointer; transition:all 0.15s; display:flex; align-items:center; gap:8px; user-select:none; }
+.faculty-item.hurts-item { border-left:2px solid var(–bad-border); }
+.faculty-item.good-item { border-left:2px solid var(–good-border); }
+.faculty-item.act-bad { border-color:var(–bad-bright); background:var(–bad-bg); box-shadow:0 0 12px var(–bad-glow); }
+.faculty-item.act-good { border-color:var(–good-bright); background:var(–good-bg); box-shadow:0 0 12px var(–good-glow); }
+.faculty-dot { width:7px; height:7px; border-radius:50%; border:1px solid var(–border-mid); flex-shrink:0; transition:all 0.15s; }
+.act-bad .faculty-dot { background:var(–bad-bright); border-color:var(–bad-bright); }
+.act-good .faculty-dot { background:var(–good-bright); border-color:var(–good-bright); }
+.faculty-text { font-size:13px; color:var(–text-dim); transition:color 0.15s; line-height:1.3; }
+.act-bad .faculty-text { color:var(–bad-bright); }
+.act-good .faculty-text { color:var(–good-bright); }
+
+/* BINARY */
+.binary { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px; }
+.bin-btn { background:var(–surface2); border:1px solid var(–border); color:var(–text-dim); font-family:‘Cormorant Garamond’,serif; font-size:14px; padding:11px 8px; border-radius:2px; cursor:pointer; transition:all 0.15s; text-align:center; line-height:1.3; -webkit-appearance:none; }
+.bin-btn:hover { border-color:var(–border-mid); color:var(–text); }
+.bin-btn.good-sel { border-color:var(–good-bright); background:var(–good-bg); color:var(–good-bright); box-shadow:0 0 14px var(–good-glow); }
+.bin-btn.bad-sel { border-color:var(–bad-bright); background:var(–bad-bg); color:var(–bad-bright); box-shadow:0 0 14px var(–bad-glow); }
+
+/* EXAM Q */
+.exam-q { background:var(–surface2); border:1px solid var(–border); border-left:2px solid var(–gold-dim); padding:14px 16px; border-radius:0 2px 2px 0; margin-bottom:10px; }
+.exam-ref { font-family:‘JetBrains Mono’,monospace; font-size:9px; color:var(–gold-dim); letter-spacing:1px; margin-bottom:6px; display:block; }
+.exam-text { font-size:14px; color:var(–text-mid); font-style:italic; margin-bottom:10px; line-height:1.5; }
+
+/* SCALE */
+.scale-wrap { margin-bottom:14px; }
+.scale-labels { display:flex; justify-content:space-between; font-size:11px; font-style:italic; margin-bottom:8px; }
+.sl-bad { color:var(–bad-bright); }
+.sl-good { color:var(–good-bright); }
+input[type=“range”] { width:100%; -webkit-appearance:none; appearance:none; height:3px; background:linear-gradient(90deg,var(–bad-bright),var(–gold),var(–good-bright)); outline:none; border-radius:2px; margin-bottom:6px; }
+input[type=“range”]::-webkit-slider-thumb { -webkit-appearance:none; width:18px; height:18px; border-radius:50%; background:var(–gold); cursor:pointer; border:2px solid var(–bg); box-shadow:0 0 8px rgba(201,168,76,0.4); }
+input[type=“range”]::-moz-range-thumb { width:18px; height:18px; border-radius:50%; background:var(–gold); cursor:pointer; border:2px solid var(–bg); }
+.scale-val { text-align:center; font-family:‘JetBrains Mono’,monospace; font-size:11px; color:var(–gold); letter-spacing:2px; }
+
+/* HANDLES */
+.handle-block { background:var(–surface2); border:1px solid var(–border); padding:14px; border-radius:2px; margin-bottom:8px; }
+.handle-block textarea { margin-bottom:8px; }
+.handle-lbl { font-size:12px; color:var(–text-dim); font-style:italic; margin-bottom:6px; display:block; }
+.add-btn { width:100%; background:transparent; border:1px dashed var(–border-mid); color:var(–text-dim); font-family:‘Cormorant Garamond’,serif; font-size:14px; padding:10px; cursor:pointer; border-radius:2px; transition:all 0.2s; margin-top:4px; -webkit-appearance:none; }
+.add-btn:hover { border-color:var(–gold-dim); color:var(–text-mid); }
+
+/* VERDICT */
+.verdict-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:14px; }
+.verdict-btn { background:var(–surface2); border:1px solid var(–border); color:var(–text-dim); font-family:‘Cinzel’,serif; font-size:9px; letter-spacing:1px; padding:14px 6px; cursor:pointer; transition:all 0.2s; text-align:center; border-radius:2px; line-height:1.8; -webkit-appearance:none; }
+.verdict-btn .vsub { display:block; font-family:‘Cormorant Garamond’,serif; font-style:italic; font-size:11px; letter-spacing:0; opacity:0.7; margin-top:2px; }
+.v-bad { border-color:var(–bad-bright)!important; background:var(–bad-bg)!important; color:var(–bad-bright)!important; box-shadow:0 0 16px var(–bad-glow)!important; }
+.v-mid { border-color:var(–gold)!important; background:#18140a!important; color:var(–gold)!important; box-shadow:0 0 16px var(–gold-glow)!important; }
+.v-good { border-color:var(–good-bright)!important; background:var(–good-bg)!important; color:var(–good-bright)!important; box-shadow:0 0 16px var(–good-glow)!important; }
+
+/* SUBMIT */
+.submit-wrap { text-align:center; margin-top:40px; }
+.submit-btn { background:transparent; border:1px solid var(–gold-dim); color:var(–gold); font-family:‘Cinzel’,serif; font-size:12px; letter-spacing:4px; padding:16px 48px; cursor:pointer; transition:all 0.3s; border-radius:2px; text-transform:uppercase; -webkit-appearance:none; }
+.submit-btn:hover, .submit-btn:active { background:var(–gold); color:var(–bg); }
+
+/* PROGRESSION */
+.prog-wrap { background:var(–surface); border:1px solid var(–border); border-radius:3px; padding:20px; margin-top:40px; }
+.prog-title { font-family:‘Cinzel’,serif; font-size:11px; letter-spacing:2px; color:var(–gold); margin-bottom:16px; text-align:center; }
+.prog-list { display:flex; flex-direction:column; gap:6px; }
+.prog-item { display:flex; align-items:flex-start; gap:10px; padding:10px 12px; border:1px solid var(–border); border-radius:2px; background:var(–surface2); }
+.prog-item.met { border-color:var(–good-border); background:var(–good-bg); }
+.prog-item.unmet { border-color:var(–bad-border); background:var(–bad-bg); }
+.prog-check { font-family:‘JetBrains Mono’,monospace; font-size:12px; flex-shrink:0; width:18px; margin-top:1px; }
+.met .prog-check { color:var(–good-bright); }
+.unmet .prog-check { color:var(–bad-bright); }
+.prog-text { font-size:13px; line-height:1.4; }
+.met .prog-text { color:var(–good-bright); }
+.unmet .prog-text { color:var(–text-dim); }
+.prog-ref { font-family:‘JetBrains Mono’,monospace; font-size:9px; margin-top:2px; letter-spacing:1px; }
+.met .prog-ref { color:var(–good-border); }
+.unmet .prog-ref { color:var(–bad-border); }
+.next-msg { margin-top:16px; padding:14px; border-radius:2px; font-size:14px; font-style:italic; line-height:1.6; text-align:center; }
+.next-msg.ready { background:var(–good-bg); border:1px solid var(–good-border); color:var(–good-bright); }
+.next-msg.waiting { background:var(–surface2); border:1px solid var(–border); color:var(–text-dim); }
+
+/* HISTORY */
+.history-section { margin-top:56px; border-top:1px solid var(–border); padding-top:36px; }
+.history-title { font-family:‘Cinzel’,serif; font-size:11px; color:var(–gold-dim); letter-spacing:3px; text-align:center; margin-bottom:20px; }
+.he { background:var(–surface2); border:1px solid var(–border); border-radius:2px; padding:16px; margin-bottom:10px; animation:fadeUp 0.3s ease both; }
+.he.hbad { border-left:3px solid var(–bad-bright); }
+.he.hmid { border-left:3px solid var(–gold); }
+.he.hgood { border-left:3px solid var(–good-bright); }
+.he-top { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; padding-bottom:8px; border-bottom:1px solid var(–border); flex-wrap:wrap; gap:6px; }
+.he-date { font-family:‘JetBrains Mono’,monospace; font-size:10px; color:var(–text-dim); letter-spacing:1px; }
+.he-badge { font-family:‘Cinzel’,serif; font-size:9px; letter-spacing:2px; padding:3px 10px; border-radius:2px; }
+.bb { color:var(–bad-bright); border:1px solid var(–bad-border); background:var(–bad-bg); }
+.bm { color:var(–gold); border:1px solid var(–gold-dim); background:#18140a; }
+.bg { color:var(–good-bright); border:1px solid var(–good-border); background:var(–good-bg); }
+.he-snip { font-size:14px; color:var(–text-dim); font-style:italic; line-height:1.5; margin-bottom:8px; }
+.he-scores { display:flex; gap:14px; flex-wrap:wrap; }
+.hs { font-family:‘JetBrains Mono’,monospace; font-size:10px; }
+.hs.sg { color:var(–good-bright); }
+.hs.sm { color:var(–gold-dim); }
+.hs.sb { color:var(–bad-bright); }
+.no-history { text-align:center; color:var(–text-dim); font-style:italic; font-size:15px; padding:20px; }
+.clear-btn { display:block; background:transparent; border:none; color:var(–text-dim); font-family:‘JetBrains Mono’,monospace; font-size:9px; letter-spacing:1px; cursor:pointer; padding:8px; margin:12px auto 0; transition:color 0.2s; }
+.clear-btn:hover { color:var(–bad-bright); }
+
+/* TOAST */
+.toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(16px); background:var(–surface); border:1px solid var(–gold-dim); color:var(–gold); font-family:‘Cinzel’,serif; font-size:10px; letter-spacing:2px; padding:12px 24px; border-radius:2px; opacity:0; transition:all 0.3s; z-index:100; white-space:nowrap; pointer-events:none; }
+.toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+
+@keyframes fadeDown { from{opacity:0;transform:translateY(-16px)} to{opacity:1;transform:translateY(0)} }
+@keyframes fadeUp { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+
+@media(max-width:420px) {
+.dichotomy,.faculty-grid,.verdict-grid { grid-template-columns:1fr; }
+}
+</style>
+
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="date-display" id="dateDisplay"></div>
+    <h1>DEBRIEF STOÏCIEN</h1>
+    <p class="subtitle">Vivere militare — La vie est un combat</p>
+    <div class="divider"></div>
+  </header>
+
+  <!-- MASTERY -->
+
+  <div class="mastery-wrap">
+    <div class="mastery-head">
+      <span class="mastery-title">MAÎTRISE — ENCHIRIDION</span>
+      <span class="mastery-pct" id="masteryPct">0%</span>
+    </div>
+    <div class="mastery-track"><div class="mastery-fill" id="masteryFill" style="width:0%"></div></div>
+    <div class="mastery-labels">
+      <span class="ml" style="color:var(--bad-bright)">VULGAIRE</span>
+      <span class="ml" style="color:var(--gold)">PROFICIENT</span>
+      <span class="ml" style="color:var(--good-bright)">PHILOSOPHE</span>
+    </div>
+    <div class="mastery-status" id="masteryStatus">Complète ton premier debrief pour commencer.</div>
+  </div>
+
+  <!-- QUOTE -->
+
+  <div class="daily-quote">
+    <div class="quote-text" id="quoteText"></div>
+    <div class="quote-ref" id="quoteRef"></div>
+  </div>
+
+  <!-- I. DICHOTOMIE -->
+
+  <div class="section">
+    <div class="section-header">
+      <span class="section-num">I</span>
+      <span class="section-title">Dichotomie du Contrôle</span>
+      <span class="section-ref">Chap. I</span>
+    </div>
+    <div class="dichotomy">
+      <div class="dichotomy-box mine">
+        <span class="dichotomy-label">EN MON POUVOIR</span>
+        <textarea id="inControl" rows="3" placeholder="Jugements, réponses internes, valeurs, choix..."></textarea>
+      </div>
+      <div class="dichotomy-box notmine">
+        <span class="dichotomy-label">HORS DE MON POUVOIR</span>
+        <textarea id="outControl" rows="3" placeholder="Corps, réputation, résultats, opinion d'autrui..."></textarea>
+      </div>
+    </div>
+    <textarea id="controlReflection" placeholder="Ai-je traité quelque chose hors de mon pouvoir comme s'il m'appartenait ? Quel jugement faux se cachait là ?"></textarea>
+  </div>
+
+  <!-- II. FACULTÉ DIRECTRICE -->
+
+  <div class="section">
+    <div class="section-header">
+      <span class="section-num">II</span>
+      <span class="section-title">Faculté Directrice</span>
+      <span class="section-ref">Chap. XXVIII, XXXVIII, XLVIII</span>
+    </div>
+    <p style="font-size:13px;color:var(--text-dim);font-style:italic;margin-bottom:10px;">Clique sur ce qui s'est passé — <span style="color:var(--bad-bright)">rouge = blessure</span> · <span style="color:var(--good-bright)">vert = protection</span></p>
+    <div class="faculty-grid" id="facultyGrid"></div>
+    <textarea id="facultyNotes" placeholder="État de ta faculté directrice aujourd'hui..."></textarea>
+  </div>
+
+  <!-- III. LES DEUX ANSES -->
+
+  <div class="section">
+    <div class="section-header">
+      <span class="section-num">III</span>
+      <span class="section-title">Les Deux Anses</span>
+      <span class="section-ref">Chap. XLIII</span>
+    </div>
+    <p style="font-size:13px;color:var(--text-dim);font-style:italic;margin-bottom:12px;">Pour chaque épreuve du jour — quelle anse as-tu saisie ?</p>
+    <div id="handleContainer"></div>
+    <button class="add-btn" onclick="addHandle()">+ Ajouter une situation</button>
+  </div>
+
+  <!-- IV. SEMBLANCES & TENTATIONS -->
+
+  <div class="section">
+    <div class="section-header">
+      <span class="section-num">IV</span>
+      <span class="section-title">Semblances & Tentations</span>
+      <span class="section-ref">Chap. I, V, XXXIV, XLVII</span>
+    </div>
+
+```
+<div class="exam-q">
+  <span class="exam-ref">CHAP. V — Les hommes sont troublés par leurs opinions, non les choses</span>
+  <div class="exam-text">Quelle semblance (phantasia) t'a troublé aujourd'hui ? Quel jugement se cachait derrière ?</div>
+  <textarea id="phantasia" placeholder="L'impression... Le jugement caché dedans..."></textarea>
+</div>
+
+<div class="exam-q">
+  <span class="exam-ref">CHAP. XXXIV — Tentation : projette les deux points dans le temps</span>
+  <div class="exam-text">As-tu imaginé plaisir puis regret vs abstention puis victoire ?</div>
+  <div class="binary" id="temptBin">
+    <button class="bin-btn" onclick="binSel(this,'temptBin','good')">✓ Résisté — victoire</button>
+    <button class="bin-btn" onclick="binSel(this,'temptBin','bad')">✗ Cédé — ou pas de combat</button>
+  </div>
+  <textarea id="temptNotes" placeholder="Ce qui s'est passé, ce que tu retiens..."></textarea>
+</div>
+
+<div class="exam-q">
+  <span class="exam-ref">CHAP. XLVII — Ne performe pas ta discipline</span>
+  <div class="exam-text">As-tu affiché ton travail pour de la validation externe ?</div>
+  <div class="binary" id="perfBin">
+    <button class="bin-btn" onclick="binSel(this,'perfBin','good')">✓ Travail silencieux</button>
+    <button class="bin-btn" onclick="binSel(this,'perfBin','bad')">✗ Performance publique</button>
+  </div>
+</div>
+
+<div class="exam-q">
+  <span class="exam-ref">CHAP. XXVIII — Ne livre pas ton esprit au premier venu</span>
+  <div class="exam-text">T'es-tu laissé déstabiliser par la critique ou le silence de quelqu'un ?</div>
+  <div class="binary" id="mindBin">
+    <button class="bin-btn" onclick="binSel(this,'mindBin','good')">✓ Faculté tenue</button>
+    <button class="bin-btn" onclick="binSel(this,'mindBin','bad')">✗ Esprit livré</button>
+  </div>
+  <textarea id="mindNotes" placeholder="La situation, ta réponse réelle..."></textarea>
+</div>
+```
+
+  </div>
+
+  <!-- V. ENNEMI EN EMBUSCADE -->
+
+  <div class="section">
+    <div class="section-header">
+      <span class="section-num">V</span>
+      <span class="section-title">L'Ennemi en Embuscade</span>
+      <span class="section-ref">Chap. XLVIII</span>
+    </div>
+    <p style="font-size:13px;color:var(--text-dim);font-style:italic;margin-bottom:12px;">Le vulgaire cherche aide et mal à l'extérieur. Le philosophe — en lui-même.</p>
+    <div class="scale-wrap">
+      <div class="scale-labels">
+        <span class="sl-bad">Vulgaire — tout dehors</span>
+        <span class="sl-good">Philosophe — tout dedans</span>
+      </div>
+      <input type="range" id="philScale" min="1" max="10" value="5" oninput="updSlider('philScale','philVal')">
+      <div class="scale-val" id="philVal">5 / 10</div>
+    </div>
+    <textarea id="enemyNotes" placeholder="Où l'embuscade a réussi — quand as-tu blâmé l'extérieur ? Où l'as-tu détectée à temps ?"></textarea>
+  </div>
+
+  <!-- VI. EXAMEN DU SOIR -->
+
+  <div class="section">
+    <div class="section-header">
+      <span class="section-num">VI</span>
+      <span class="section-title">Examen du Soir</span>
+      <span class="section-ref">Chap. XLIX, L, LI, XXI</span>
+    </div>
+
+```
+<div class="exam-q">
+  <span class="exam-ref">CHAP. XLIX — Le test de la rougeur</span>
+  <div class="exam-text">Peux-tu montrer des actions consonantes avec tes principes ? Ou tu comprends sans vivre ?</div>
+  <textarea id="blushTest" placeholder="Actions concrètes conformes aux principes aujourd'hui..."></textarea>
+</div>
+
+<div class="exam-q">
+  <span class="exam-ref">CHAP. L — Maintenant est le combat. Il ne peut être remis.</span>
+  <div class="exam-text">As-tu procrastiné sur quelque chose que tu savais devoir faire ?</div>
+  <div class="binary" id="procBin">
+    <button class="bin-btn" onclick="binSel(this,'procBin','good')">✓ Agi sans délai</button>
+    <button class="bin-btn" onclick="binSel(this,'procBin','bad')">✗ Remis à demain</button>
+  </div>
+  <textarea id="procNotes" placeholder="Ce que tu as repoussé — et le vrai obstacle..."></textarea>
+</div>
+
+<div class="exam-q">
+  <span class="exam-ref">CHAP. XXI — Memento Mori</span>
+  <div class="exam-text">Si c'était ton dernier jour — qu'aurais-tu vécu différemment ?</div>
+  <textarea id="moriNotes" placeholder="Ce que tu changerais..."></textarea>
+</div>
+```
+
+  </div>
+
+  <!-- VII. VERDICT -->
+
+  <div class="section">
+    <div class="section-header">
+      <span class="section-num">VII</span>
+      <span class="section-title">Verdict</span>
+      <span class="section-ref">Chap. XLVIII, L</span>
+    </div>
+    <div class="verdict-grid">
+      <button class="verdict-btn" id="vb1" onclick="setVerdict('vulgar')">VULGAIRE<span class="vsub">Tout à l'extérieur</span></button>
+      <button class="verdict-btn" id="vb2" onclick="setVerdict('proficient')">PROFICIENT<span class="vsub">En progression</span></button>
+      <button class="verdict-btn" id="vb3" onclick="setVerdict('philosopher')">PHILOSOPHE<span class="vsub">Souverain intérieur</span></button>
+    </div>
+    <div class="scale-wrap">
+      <div class="scale-labels">
+        <span class="sl-bad">Journée perdue</span>
+        <span class="sl-good">Journée olympique</span>
+      </div>
+      <input type="range" id="dayScore" min="1" max="10" value="5" oninput="updSlider('dayScore','dayVal')">
+      <div class="scale-val" id="dayVal">5 / 10</div>
+    </div>
+    <textarea id="verdictNotes" placeholder="Ce que tu retiens. Ce que tu corriges demain. Le jugement erroné à rectifier."></textarea>
+  </div>
+
+  <div class="submit-wrap">
+    <button class="submit-btn" onclick="saveDebrief()">SCELLER LA JOURNÉE</button>
+  </div>
+
+  <!-- PROGRESSION -->
+
+  <div class="prog-wrap">
+    <div class="prog-title">CRITÈRES DE MAÎTRISE — PASSAGE AU LIVRE SUIVANT</div>
+    <div class="prog-list" id="progList"></div>
+    <div class="next-msg waiting" id="nextMsg">Complète au moins 14 jours de debrief pour évaluer ta maîtrise.</div>
+  </div>
+
+  <!-- HISTORY -->
+
+  <div class="history-section">
+    <div class="history-title">ARCHIVES</div>
+    <div id="historyContainer"></div>
+    <button class="clear-btn" onclick="clearHistory()">EFFACER LES ARCHIVES</button>
+  </div>
+
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = 'stoic_debrief_v3';
+
+const QUOTES = [
+  {t:"Les hommes ne sont pas troublés par les choses, mais par leurs opinions.",r:"Chap. V"},
+  {t:"Ne demande pas que les événements arrivent comme tu le veux ; veuille qu'ils arrivent comme ils arrivent.",r:"Chap. VIII"},
+  {t:"Tu es invincible si tu n'entres dans aucun combat où la victoire ne dépend pas de toi.",r:"Chap. XIX"},
+  {t:"Que la mort et tout ce qui paraît terrible soient chaque jour devant tes yeux.",r:"Chap. XXI"},
+  {t:"Maintenant est le combat. Maintenant viennent les Jeux Olympiques. Ils ne peuvent être remis.",r:"Chap. L"},
+  {t:"Il se surveille lui-même comme on surveille un ennemi en embuscade.",r:"Chap. XLVIII"},
+  {t:"Tout a deux anses — l'une par laquelle on peut le porter, l'autre par laquelle on ne peut pas.",r:"Chap. XLIII"},
+  {t:"Si tu ne peux montrer des actions consonantes avec tes principes, tu rougis.",r:"Chap. XLIX"},
+  {t:"Ce qui est en notre pouvoir est libre, non soumis à entrave.",r:"Chap. I"},
+  {t:"Ne livre pas ton esprit au premier venu pour qu'il le trouble et le confonde.",r:"Chap. XXVIII"},
+  {t:"Cherche-toi digne de festoyer avec les dieux — prends modérément ce qui t'est offert.",r:"Chap. XV"},
+  {t:"Ne proclame jamais que tu es philosophe. Montre-le par tes actes.",r:"Chap. XLVI"},
+];
+
+const FACULTY = [
+  {t:"Mauvaises fréquentations",bad:true},
+  {t:"Colère non examinée",bad:true},
+  {t:"Validation externe cherchée",bad:true},
+  {t:"Tentation cédée",bad:true},
+  {t:"Difficulté fuyée",bad:true},
+  {t:"Malhonnêteté même légère",bad:true},
+  {t:"Discipline maintenue",bad:false},
+  {t:"Silence gardé",bad:false},
+  {t:"Jugement examiné",bad:false},
+  {t:"Bonne anse choisie",bad:false},
+  {t:"Semblance questionnée",bad:false},
+  {t:"Ennemi détecté à temps",bad:false},
+];
+
+const CRITERIA = [
+  {id:'days14',   t:'14+ jours de debrief complétés',                              r:'Constance — Chap. L'},
+  {id:'avg7',     t:'Score journalier moyen ≥ 7/10 sur les 7 derniers jours',      r:'Progression — Chap. XLVIII'},
+  {id:'noVulg',   t:'Aucun verdict Vulgaire sur les 7 derniers jours',             r:'Dichotomie — Chap. I'},
+  {id:'tempt5',   t:'5+ victoires contre la tentation sur les 7 derniers jours',   r:'Projection — Chap. XXXIV'},
+  {id:'mind5',    t:'Faculté tenue face à la critique 5+/7 jours récents',         r:'Chap. XXVIII'},
+  {id:'silent5',  t:'Travail silencieux (non performé) 5+/7 jours récents',        r:'Chap. XLVII'},
+  {id:'phil7',    t:'Score intériorité moyen ≥ 7 sur les 7 derniers jours',        r:'Ennemi — Chap. XLVIII'},
+];
+
+let verdict = null;
+let history = [];
+let facSt = {};
+let hCount = 0;
+
+function init() {
+  const now = new Date();
+  document.getElementById('dateDisplay').textContent =
+    now.toLocaleDateString('fr-FR',{weekday:'long',year:'numeric',month:'long',day:'numeric'}).toUpperCase();
+  const q = QUOTES[now.getDate() % QUOTES.length];
+  document.getElementById('quoteText').textContent = `« ${q.t} »`;
+  document.getElementById('quoteRef').textContent = `Enchiridion — ${q.r}`;
+  buildFaculty();
+  addHandle();
+  loadHistory();
+  renderHistory();
+  renderMastery();
+}
+
+function buildFaculty() {
+  const g = document.getElementById('facultyGrid');
+  FACULTY.forEach((item,i) => {
+    const el = document.createElement('div');
+    el.className = `faculty-item ${item.bad?'hurts-item':'good-item'}`;
+    el.dataset.i = i;
+    el.innerHTML = `<div class="faculty-dot"></div><div class="faculty-text">${item.t}</div>`;
+    el.onclick = () => {
+      const k = `f${i}`;
+      if (facSt[k]) { delete facSt[k]; el.classList.remove('act-bad','act-good'); }
+      else { facSt[k]=true; el.classList.add(item.bad?'act-bad':'act-good'); }
+    };
+    g.appendChild(el);
+  });
+}
+
+function addHandle() {
+  const c = document.getElementById('handleContainer');
+  const id = `h${hCount++}`;
+  const d = document.createElement('div');
+  d.className = 'handle-block';
+  d.innerHTML = `
+    <textarea placeholder="Décris la situation difficile..."></textarea>
+
+```
+<span class="handle-lbl">Anse choisie :</span>
+<div class="binary" id="hb_${id}">
+  <button class="bin-btn" onclick="binSel(this,'hb_${id}','good')">✓ Bonne anse — supportable</button>
+  <button class="bin-btn" onclick="binSel(this,'hb_${id}','bad')">✗ Mauvaise anse — insupportable</button>
+</div>`;
+```
+
+c.appendChild(d);
+}
+
+function binSel(btn, gid, type) {
+document.getElementById(gid).querySelectorAll(’.bin-btn’).forEach(b=>b.classList.remove(‘good-sel’,‘bad-sel’));
+btn.classList.add(type===‘good’?‘good-sel’:‘bad-sel’);
+}
+
+function updSlider(sid, vid) {
+document.getElementById(vid).textContent = document.getElementById(sid).value + ’ / 10’;
+}
+
+function setVerdict(type) {
+verdict = type;
+document.getElementById(‘vb1’).className = ‘verdict-btn’+(type===‘vulgar’?’ v-bad’:’’);
+document.getElementById(‘vb2’).className = ‘verdict-btn’+(type===‘proficient’?’ v-mid’:’’);
+document.getElementById(‘vb3’).className = ‘verdict-btn’+(type===‘philosopher’?’ v-good’:’’);
+}
+
+function getBin(id) {
+const g = document.getElementById(id);
+if (!g) return null;
+if (g.querySelector(’.good-sel’)) return ‘good’;
+if (g.querySelector(’.bad-sel’)) return ‘bad’;
+return null;
+}
+
+function saveDebrief() {
+if (!verdict) { showToast(‘Choisis un verdict avant de sceller.’); return; }
+const entry = {
+date: new Date().toLocaleDateString(‘fr-FR’,{weekday:‘long’,year:‘numeric’,month:‘long’,day:‘numeric’}),
+ts: Date.now(),
+verdict,
+dayScore: +document.getElementById(‘dayScore’).value,
+philScore: +document.getElementById(‘philScale’).value,
+notes: document.getElementById(‘verdictNotes’).value,
+tempt: getBin(‘temptBin’),
+perf: getBin(‘perfBin’),
+mind: getBin(‘mindBin’),
+proc: getBin(‘procBin’),
+};
+history.unshift(entry);
+saveHistory();
+renderHistory();
+renderMastery();
+showToast(‘JOURNÉE SCELLÉE — VIVERE MILITARE’);
+}
+
+function saveHistory() {
+try { localStorage.setItem(STORAGE_KEY, JSON.stringify(history)); } catch(e){}
+}
+
+function loadHistory() {
+try { const r = localStorage.getItem(STORAGE_KEY); if(r) history = JSON.parse(r); } catch(e){ history=[]; }
+}
+
+function clearHistory() {
+if (!confirm(‘Effacer toutes les archives ?’)) return;
+history = [];
+saveHistory();
+renderHistory();
+renderMastery();
+showToast(‘Archives effacées.’);
+}
+
+function renderHistory() {
+const c = document.getElementById(‘historyContainer’);
+if (!history.length) { c.innerHTML=’<div class="no-history">Aucune journée archivée.</div>’; return; }
+c.innerHTML = history.map(e => {
+const hc = {vulgar:‘hbad’,proficient:‘hmid’,philosopher:‘hgood’}[e.verdict]||‘hmid’;
+const bc = {vulgar:‘bb’,proficient:‘bm’,philosopher:‘bg’}[e.verdict]||‘bm’;
+const bl = {vulgar:‘VULGAIRE’,proficient:‘PROFICIENT’,philosopher:‘PHILOSOPHE’}[e.verdict]||’’;
+const dc = e.dayScore>=7?‘sg’:e.dayScore>=4?‘sm’:‘sb’;
+const pc = e.philScore>=7?‘sg’:e.philScore>=4?‘sm’:‘sb’;
+const sn = e.notes ? e.notes.substring(0,160)+(e.notes.length>160?’…’:’’) : ‘—’;
+return `<div class="he ${hc}"> <div class="he-top"> <span class="he-date">${e.date.toUpperCase()}</span> <span class="he-badge ${bc}">${bl}</span> </div> <div class="he-snip">${sn}</div> <div class="he-scores"> <span class="hs ${dc}">JOURNÉE ${e.dayScore}/10</span> <span class="hs ${pc}">INTÉRIORITÉ ${e.philScore}/10</span> </div> </div>`;
+}).join(’’);
+}
+
+function avg(arr, key) {
+if (!arr.length) return 0;
+return arr.reduce((s,e)=>s+(e[key]||0),0)/arr.length;
+}
+
+function renderMastery() {
+const total = history.length;
+const r7 = history.slice(0,7);
+
+const res = {
+days14:  total >= 14,
+avg7:    r7.length>=7 && avg(r7,‘dayScore’)>=7,
+noVulg:  r7.length>=7 && r7.every(e=>e.verdict!==‘vulgar’),
+tempt5:  r7.length>=7 && r7.filter(e=>e.tempt===‘good’).length>=5,
+mind5:   r7.length>=7 && r7.filter(e=>e.mind===‘good’).length>=5,
+silent5: r7.length>=7 && r7.filter(e=>e.perf===‘good’).length>=5,
+phil7:   r7.length>=7 && avg(r7,‘philScore’)>=7,
+};
+
+const met = Object.values(res).filter(Boolean).length;
+const pct = Math.round((met/CRITERIA.length)*100);
+
+document.getElementById(‘masteryFill’).style.width = pct+’%’;
+document.getElementById(‘masteryPct’).textContent = pct+’%’;
+
+const st = pct===0?‘Complète ton premier debrief pour commencer.’:
+pct<30?‘Vulgaire — les principes sont compris, pas encore vécus.’:
+pct<60?‘En transition — la philosophie commence à opérer.’:
+pct<85?‘Proficient — les principes entrent dans les os.’:
+pct<100?‘Presque philosophe — quelques critères restants.’:
+‘Critères atteints — tu peux passer aux Méditations.’;
+document.getElementById(‘masteryStatus’).textContent = st;
+
+document.getElementById(‘progList’).innerHTML = CRITERIA.map(c=>{
+const ok = res[c.id];
+return `<div class="prog-item ${ok?'met':'unmet'}"> <span class="prog-check">${ok?'✓':'✗'}</span> <div> <div class="prog-text">${c.t}</div> <div class="prog-ref">${c.r}</div> </div> </div>`;
+}).join(’’);
+
+const nm = document.getElementById(‘nextMsg’);
+if (pct===100) {
+nm.className=‘next-msg ready’;
+nm.textContent=‘Tous les critères atteints. Tu vis les principes de l'Enchiridion. Passe aux Méditations de Marc Aurèle — même sagesse, dans la bouche d'un empereur.’;
+} else if (total<14) {
+nm.className=‘next-msg waiting’;
+nm.textContent=`${14-total} jour(s) de debrief restants avant évaluation complète. Continue — le combat ne peut être remis.`;
+} else {
+nm.className=‘next-msg waiting’;
+nm.textContent=`${CRITERIA.length-met} critère(s) non atteints. Reste avec l'Enchiridion jusqu'à ce que les principes soient dans tes actes, pas seulement ta tête.`;
+}
+}
+
+function showToast(msg) {
+const t = document.getElementById(‘toast’);
+t.textContent = msg;
+t.classList.add(‘show’);
+setTimeout(()=>t.classList.remove(‘show’),3000);
+}
+
+init();
+</script>
+
+</body>
+</html>
